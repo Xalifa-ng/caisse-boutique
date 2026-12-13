@@ -3,7 +3,8 @@
 //   docs/caisse.html : même application en un seul fichier, à ouvrir directement sur PC/Mac
 import fs from 'fs';
 import path from 'path';
-const ici = path.dirname(new URL(import.meta.url).pathname);
+import { fileURLToPath } from 'url';
+const ici = path.dirname(fileURLToPath(import.meta.url));
 const dest = process.argv[2] || path.join(ici, 'docs');
 const lib = fs.readFileSync(path.join(ici, 'lib-xlsx.mini.min.js'), 'utf8');
 const out = fs.readFileSync(path.join(ici, 'src/app.html'), 'utf8').replace('/*__XLSX__*/', () => lib);
