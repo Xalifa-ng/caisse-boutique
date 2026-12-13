@@ -1,0 +1,58 @@
+{
+  "name": "caisse-boutique",
+  "productName": "Caisse Boutique",
+  "version": "1.0.0",
+  "description": "Caisse enregistreuse pour boutique de détail (hors ligne)",
+  "author": "Caisse Boutique",
+  "license": "UNLICENSED",
+  "private": true,
+  "main": "main.js",
+  "scripts": {
+    "app": "node ../build.mjs app",
+    "start": "npm run app && electron .",
+    "dist:win": "npm run app && electron-builder --win --publish never",
+    "dist:mac": "npm run app && electron-builder --mac --publish never",
+    "dist:linux": "npm run app && electron-builder --linux --publish never"
+  },
+  "devDependencies": {
+    "electron": "45.7.0",
+    "electron-builder": "26.18.0"
+  },
+  "build": {
+    "appId": "com.caisseboutique.app",
+    "productName": "Caisse Boutique",
+    "copyright": "Caisse Boutique",
+    "files": ["main.js", "app/**/*", "build/icon.png"],
+    "directories": { "output": "dist", "buildResources": "build" },
+    "artifactName": "Caisse-Boutique-${version}-${os}-${arch}.${ext}",
+    "win": {
+      "target": [{ "target": "nsis", "arch": ["x64"] }],
+      "icon": "build/icon.png"
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": "always",
+      "createStartMenuShortcut": true,
+      "shortcutName": "Caisse Boutique",
+      "deleteAppDataOnUninstall": false,
+      "language": "1036",
+      "installerLanguages": ["fr_FR"],
+      "artifactName": "Caisse-Boutique-Installation-${version}-Windows.${ext}"
+    },
+    "mac": {
+      "target": [{ "target": "dmg", "arch": ["universal"] }],
+      "category": "public.app-category.business",
+      "icon": "build/icon.png",
+      "identity": "-",
+      "hardenedRuntime": false,
+      "gatekeeperAssess": false
+    },
+    "dmg": {
+      "title": "Caisse Boutique",
+      "artifactName": "Caisse-Boutique-Installation-${version}-Mac.${ext}"
+    },
+    "linux": { "target": ["AppImage"], "category": "Office" }
+  }
+}

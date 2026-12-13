@@ -1,0 +1,50 @@
+# Construit les installeurs de bureau (Windows .exe, Mac .dmg).
+# Lancement : automatiquement quand src/ ou desktop/ changent, ou à la main (onglet Actions > Installeurs > Run workflow).
+# Un tag "v1.2.3" publie aussi les installeurs dans une Release GitHub.
+name: Installeurs
+on:
+  workflow_dispatch:
+  push:
+    branches: [main, 'claude/**']
+    tags: ['v*']
+    paths: ['src/**', 'desktop/**', 'build.mjs', 'lib-xlsx.mini.min.js', '.github/workflows/installeurs.yml']
+permissions:
+  contents: write
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows-latest
+            cible: dist:win
+            nom: Windows
+          - os: macos-latest
+            cible: dist:mac
+            nom: Mac
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        working-directory: desktop
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install
+      - run: npm run ${{ matrix.cible }}
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Caisse-Boutique-${{ matrix.nom }}
+          path: |
+            desktop/dist/*.exe
+            desktop/dist/*.dmg
+          if-no-files-found: error
+      - if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            desktop/dist/*.exe
+            desktop/dist/*.dmg
