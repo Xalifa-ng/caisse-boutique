@@ -1,12 +1,13 @@
 # Construit les installeurs de bureau (Windows .exe, Mac .dmg).
 # Lancement : automatiquement quand src/ ou desktop/ changent, ou à la main (onglet Actions > Installeurs > Run workflow).
-# Un tag "v1.2.3" publie aussi les installeurs dans une Release GitHub.
+# Publier une Release GitHub (onglet Releases) ajoute automatiquement les installeurs à cette Release.
 name: Installeurs
 on:
   workflow_dispatch:
+  release:
+    types: [published]
   push:
     branches: [main, 'claude/**']
-    tags: ['v*']
     paths: ['src/**', 'desktop/**', 'build.mjs', 'lib-xlsx.mini.min.js', '.github/workflows/installeurs.yml']
 permissions:
   contents: write
@@ -42,7 +43,7 @@ jobs:
             desktop/dist/*.exe
             desktop/dist/*.dmg
           if-no-files-found: error
-      - if: startsWith(github.ref, 'refs/tags/v')
+      - if: github.event_name == 'release'
         uses: softprops/action-gh-release@v2
         with:
           files: |
