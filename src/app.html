@@ -1,0 +1,1189 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#14532d">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Caisse">
+<title>Caisse Boutique</title>
+<style>
+:root{
+  --vert:#14532d; --vert2:#166534; --vert-clair:#dcfce7;
+  --fond:#f6f7f5; --carte:#fff; --texte:#1c1f1b; --gris:#6b7280; --bord:#e5e7eb;
+  --rouge:#b91c1c; --orange:#c2410c;
+  --rayon:10px;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--fond);color:var(--texte);font-size:15px}
+button,input,select{font:inherit}
+header{background:var(--vert);color:#fff;display:flex;align-items:center;gap:16px;padding:0 16px;height:56px;position:sticky;top:0;z-index:5}
+header h1{font-size:18px;margin:0;white-space:nowrap}
+nav{display:flex;gap:4px;overflow-x:auto}
+nav button{background:none;border:0;color:#d1fae5;padding:8px 12px;border-radius:8px;cursor:pointer;white-space:nowrap}
+nav button.actif{background:rgba(255,255,255,.15);color:#fff;font-weight:600}
+nav button:disabled{opacity:.45;cursor:default}
+main{max-width:1100px;margin:0 auto;padding:16px}
+.carte{background:var(--carte);border:1px solid var(--bord);border-radius:var(--rayon);padding:16px;margin-bottom:16px}
+.ligne{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.espace{flex:1}
+.btn{border:1px solid var(--bord);background:#fff;color:var(--texte);padding:9px 14px;border-radius:8px;cursor:pointer;min-height:40px}
+.btn:hover{background:#f3f4f6}
+.btn.primaire{background:var(--vert2);border-color:var(--vert2);color:#fff}
+.btn.primaire:hover{background:var(--vert)}
+.btn.danger{color:var(--rouge);border-color:#fecaca}
+.btn.petit{padding:4px 10px;min-height:32px;font-size:14px}
+input[type=text],input[type=password],input[type=number],input[type=search],select{border:1px solid #d1d5db;border-radius:8px;padding:9px 10px;min-height:40px;background:#fff;width:100%}
+input:focus,select:focus{outline:2px solid #86efac;border-color:var(--vert2)}
+.stats{display:flex;gap:24px;flex-wrap:wrap;color:var(--gris);font-size:14px}
+.stats b{color:var(--texte);font-size:18px;display:block}
+table{width:100%;border-collapse:collapse}
+th,td{text-align:left;padding:9px 8px;border-bottom:1px solid var(--bord);vertical-align:middle}
+th{font-size:13px;color:var(--gris);font-weight:600;background:#fafafa;position:sticky;top:56px}
+td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
+tr.stock-bas td.stock{color:var(--orange);font-weight:600}
+tr.stock-nul td.stock{color:var(--rouge);font-weight:600}
+.badge{display:inline-block;background:var(--vert-clair);color:var(--vert);border-radius:20px;padding:2px 10px;font-size:13px}
+.vide{text-align:center;color:var(--gris);padding:40px 16px}
+.pagination{display:flex;gap:8px;align-items:center;justify-content:flex-end;margin-top:12px;color:var(--gris);font-size:14px}
+.filtres{display:grid;grid-template-columns:2fr 1fr;gap:8px;margin:12px 0}
+.modal-fond{position:fixed;inset:0;background:rgba(0,0,0,.4);display:none;align-items:center;justify-content:center;padding:16px;z-index:20}
+.modal-fond.ouvert{display:flex}
+.modal{background:#fff;border-radius:12px;max-width:520px;width:100%;max-height:90vh;overflow:auto;padding:20px}
+.modal h2{margin:0 0 12px;font-size:18px}
+.champ{margin-bottom:12px}
+.champ label{display:block;font-size:13px;color:var(--gris);margin-bottom:4px}
+.rapport{font-size:14px;line-height:1.6}
+.rapport ul{margin:6px 0;padding-left:20px;max-height:180px;overflow:auto;color:var(--rouge)}
+.choix{display:flex;gap:8px;align-items:flex-start;margin:8px 0;font-size:14px}
+.toast{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);background:#111827;color:#fff;padding:10px 16px;border-radius:8px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:30}
+.toast.visible{opacity:1}
+.aide{color:var(--gris);font-size:14px;margin:6px 0 0}
+.cache{display:none !important}
+header .util{margin-left:auto;display:flex;align-items:center;gap:10px;color:#d1fae5;font-size:14px;white-space:nowrap}
+header .util button{background:rgba(255,255,255,.12);border:0;color:#fff;border-radius:8px;padding:6px 10px;cursor:pointer}
+/* Connexion */
+.connexion{max-width:380px;margin:8vh auto;padding:24px}
+.connexion h2{margin:0 0 4px}
+.connexion p{color:var(--gris);margin:0 0 16px;font-size:14px}
+.erreur{color:var(--rouge);font-size:14px;min-height:20px;margin:4px 0}
+/* Caisse */
+.caisse{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:16px;align-items:start}
+.caisse>*{min-width:0}
+.barre-mobile{display:none}
+.cats{display:flex;gap:6px;overflow-x:auto;padding:10px 0 4px}
+.cats button{border:1px solid var(--bord);background:#fff;border-radius:20px;padding:6px 12px;cursor:pointer;white-space:nowrap;font-size:14px}
+.cats button.actif{background:var(--vert2);color:#fff;border-color:var(--vert2)}
+.grille{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin-top:10px}
+.tuile{border:1px solid var(--bord);background:#fff;border-radius:10px;padding:10px;text-align:left;cursor:pointer;display:flex;flex-direction:column;gap:4px;min-height:92px}
+.tuile:hover{border-color:var(--vert2);background:#f0fdf4}
+.tuile .t-ref{font-size:12px;color:var(--gris)}
+.tuile .t-des{font-weight:600;line-height:1.25;flex:1}
+.tuile .t-prix{color:var(--vert);font-weight:700}
+.tuile .t-stock{font-size:12px;color:var(--gris)}
+.tuile.rupture .t-stock{color:var(--rouge)}
+.panier{position:sticky;top:72px}
+.panier h3{margin:0 0 8px;font-size:16px}
+.lignes-panier{max-height:calc(100vh - 330px);min-height:80px;overflow:auto}
+.lp{display:grid;grid-template-columns:1fr auto;gap:2px 8px;padding:8px 0;border-bottom:1px solid var(--bord)}
+.lp .lp-des{font-weight:600;font-size:14px}
+.lp .lp-pu{font-size:13px;color:var(--gris)}
+.lp .lp-tot{text-align:right;font-weight:600;font-variant-numeric:tabular-nums}
+.lp .lp-qte{display:flex;align-items:center;gap:4px;justify-content:flex-end}
+.lp .lp-qte button{width:32px;height:32px;border:1px solid var(--bord);background:#fff;border-radius:6px;cursor:pointer;font-size:16px}
+.lp .lp-qte input{width:52px;text-align:center;min-height:32px;padding:4px}
+.lp .alerte{grid-column:1/3;color:var(--orange);font-size:12px}
+.total{display:flex;justify-content:space-between;align-items:baseline;font-size:15px;margin:12px 0}
+.total b{font-size:26px;font-variant-numeric:tabular-nums}
+.btn.grand{width:100%;min-height:52px;font-size:17px;font-weight:600}
+.modes{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px;margin-bottom:12px}
+.modes button{border:2px solid var(--bord);background:#fff;border-radius:10px;padding:12px 8px;cursor:pointer;font-weight:600}
+.modes button.actif{border-color:var(--vert2);background:#f0fdf4;color:var(--vert)}
+.rapides{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 10px}
+.rendu{display:flex;justify-content:space-between;font-size:18px;padding:10px 12px;border-radius:8px;background:#f3f4f6;margin-bottom:12px}
+.rendu.ok{background:var(--vert-clair);color:var(--vert)}
+.rendu.manque{background:#fee2e2;color:var(--rouge)}
+.succes{text-align:center}
+.succes .coche{font-size:44px;color:var(--vert2)}
+@media (max-width:860px){
+  .caisse{grid-template-columns:minmax(0,1fr)}
+  .panier{position:static;margin-bottom:80px}
+  .lignes-panier{max-height:none}
+  .barre-mobile{display:flex;position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--bord);padding:10px 12px;gap:10px;align-items:center;z-index:10;box-shadow:0 -4px 12px rgba(0,0,0,.06)}
+  .barre-mobile .bm-info{flex:1;background:none;border:0;text-align:left;cursor:pointer;padding:0}
+  .barre-mobile .bm-info small{display:block;color:var(--gris);font-size:12px}
+  .barre-mobile .bm-info b{font-size:20px}
+  .barre-mobile .btn{min-height:48px;padding:0 22px;font-weight:600}
+  .toast{bottom:84px}
+}
+@media (max-width:700px){
+  header{height:auto;flex-direction:column;align-items:flex-start;padding:10px 12px;gap:6px}
+  th{top:0}
+  .filtres{grid-template-columns:1fr}
+  main{padding:10px}
+  table.articles thead{display:none}
+  table.articles tr{display:grid;grid-template-columns:1fr auto;border-bottom:1px solid var(--bord);padding:8px 0}
+  table.articles td{border:0;padding:2px 4px}
+  table.articles td.c-ref{grid-column:1/3;font-size:12px;color:var(--gris)}
+  table.articles td.c-des{font-weight:600}
+  table.articles td.c-cat{grid-column:1}
+  table.articles td.c-act{grid-column:1/3;text-align:right}
+  table.articles td.stock::before{content:"Stock : ";color:var(--gris);font-weight:400}
+}
+/* Ventes */
+.periode{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;align-items:end;margin-top:10px}
+input[type=date]{border:1px solid #d1d5db;border-radius:8px;padding:8px 10px;min-height:40px;background:#fff;width:100%}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin-bottom:16px}
+.kpi{background:#fff;border:1px solid var(--bord);border-radius:var(--rayon);padding:14px}
+.kpi small{color:var(--gris);font-size:13px}
+.kpi b{display:block;font-size:22px;font-variant-numeric:tabular-nums;margin-top:2px}
+.deux{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media (max-width:700px){ .deux{grid-template-columns:1fr} .tab-ventes .c-masque{display:none} }
+/* Impression */
+#zone-impression{display:none}
+@media print{
+  body>*:not(#zone-impression){display:none !important}
+  #zone-impression{display:block}
+  body{background:#fff}
+}
+.ticket{font-family:"Courier New",ui-monospace,monospace;color:#000;font-size:12px;line-height:1.35}
+.ticket.f80{width:72mm;padding:2mm 0}
+.ticket.fA5{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-size:12pt;width:100%}
+.ticket .centre{text-align:center}
+.ticket .boutique{font-size:15px;font-weight:700}
+.ticket.fA5 .boutique{font-size:20pt}
+.ticket hr{border:0;border-top:1px dashed #000;margin:6px 0}
+.ticket table{width:100%;border-collapse:collapse}
+.ticket td,.ticket th{padding:2px 0;border:0;vertical-align:top;font-size:inherit;background:none;position:static;color:#000}
+.ticket.fA5 td,.ticket.fA5 th{padding:5px 4px;border-bottom:1px solid #ddd}
+.ticket.fA5 th{text-align:left;border-bottom:2px solid #000}
+.ticket .d{text-align:right;white-space:nowrap}
+.ticket .gros{font-size:15px;font-weight:700}
+.ticket.fA5 .gros{font-size:15pt}
+.ticket .entete-a5{display:flex;justify-content:space-between;gap:12px;margin-bottom:14px}
+.ticket .pied{margin-top:10px;text-align:center}
+</style>
+</head>
+<body>
+<header id="entete" class="cache">
+  <h1>Caisse Boutique</h1>
+  <nav>
+    <button data-vue="caisse">Caisse</button>
+    <button data-vue="articles" data-admin>Articles</button>
+    <button data-vue="vendeurs" data-admin>Vendeurs</button>
+    <button data-vue="ventes">Ventes</button>
+    <button data-vue="reglages" data-admin>Réglages</button>
+  </nav>
+  <div class="util"><span id="u-nom"></span><button id="b-deconnexion">Déconnexion</button></div>
+</header>
+
+<main>
+<!-- ============ Connexion ============ -->
+<section id="v-connexion" class="vue cache">
+  <form class="carte connexion" id="form-connexion">
+    <h2 id="cx-titre">Connexion</h2>
+    <p id="cx-texte">Identifiez-vous pour ouvrir la caisse.</p>
+    <div class="champ cache" id="cx-champ-nom"><label for="cx-nom">Nom affiché</label><input type="text" id="cx-nom" autocomplete="name"></div>
+    <div class="champ"><label for="cx-login">Identifiant</label><input type="text" id="cx-login" autocomplete="username" autocapitalize="off" required></div>
+    <div class="champ"><label for="cx-mdp">Mot de passe</label><input type="password" id="cx-mdp" autocomplete="current-password" required></div>
+    <div class="champ cache" id="cx-champ-mdp2"><label for="cx-mdp2">Confirmer le mot de passe</label><input type="password" id="cx-mdp2" autocomplete="new-password"></div>
+    <div class="erreur" id="cx-erreur"></div>
+    <button type="submit" class="btn primaire grand" id="cx-ok">Se connecter</button>
+  </form>
+</section>
+
+<!-- ============ Caisse ============ -->
+<section id="v-caisse" class="vue cache">
+  <div class="caisse">
+    <div class="carte">
+      <input type="search" id="c-q" placeholder="Référence, désignation ou code-barres puis Entrée…" autocomplete="off">
+      <div class="cats" id="c-cats"></div>
+      <div class="grille" id="c-grille"></div>
+      <p class="aide" id="c-info"></p>
+    </div>
+    <div class="carte panier">
+      <div class="ligne"><h3>Vente en cours</h3><span class="espace"></span><button class="btn petit danger" id="b-annuler-vente">Vider</button></div>
+      <div class="lignes-panier" id="c-panier"></div>
+      <div class="total"><span>Total</span><b id="c-total">0 FCFA</b></div>
+      <button class="btn primaire grand" id="b-encaisser" disabled>Encaisser</button>
+    </div>
+  </div>
+  <div class="barre-mobile">
+    <button class="bm-info" id="bm-voir"><small id="bm-nb">Panier vide</small><b id="bm-total">0 FCFA</b></button>
+    <button class="btn primaire" id="bm-encaisser" disabled>Encaisser</button>
+  </div>
+</section>
+
+<!-- ============ Vendeurs ============ -->
+<section id="v-vendeurs" class="vue cache">
+  <div class="carte">
+    <div class="ligne"><strong>Vendeurs</strong><span class="espace"></span><button class="btn petit primaire" id="b-ajouter-vendeur">+ Nouveau vendeur</button></div>
+    <p class="aide">Un administrateur gère les articles et les vendeurs. Un vendeur n'a accès qu'à la caisse.</p>
+    <table>
+      <thead><tr><th>Nom</th><th>Identifiant</th><th>Rôle</th><th>État</th><th></th></tr></thead>
+      <tbody id="liste-vendeurs"></tbody>
+    </table>
+  </div>
+</section>
+
+<!-- ============ Ventes ============ -->
+<section id="v-ventes" class="vue cache">
+  <div class="carte">
+    <div class="ligne"><strong>Ventes</strong><span class="espace"></span>
+      <button class="btn petit" id="b-imprimer-recap">Imprimer le récapitulatif</button>
+      <button class="btn petit" id="b-exporter-ventes">Exporter en Excel</button>
+    </div>
+    <div class="periode">
+      <div><label class="aide" for="vt-du">Du</label><input type="date" id="vt-du"></div>
+      <div><label class="aide" for="vt-au">Au</label><input type="date" id="vt-au"></div>
+      <div id="vt-champ-vendeur"><label class="aide" for="vt-vendeur">Vendeur</label><select id="vt-vendeur"></select></div>
+      <div class="ligne"><button class="btn petit" data-periode="jour">Aujourd'hui</button><button class="btn petit" data-periode="hier">Hier</button><button class="btn petit" data-periode="mois">Ce mois</button></div>
+    </div>
+  </div>
+  <div class="kpis">
+    <div class="kpi"><small>Chiffre d'affaires</small><b id="k-ca">0 FCFA</b></div>
+    <div class="kpi"><small>Nombre de ventes</small><b id="k-nb">0</b></div>
+    <div class="kpi"><small>Panier moyen</small><b id="k-moy">0 FCFA</b></div>
+    <div class="kpi"><small>Articles vendus</small><b id="k-art">0</b></div>
+  </div>
+  <div class="deux">
+    <div class="carte"><strong>Par mode de paiement</strong><table><tbody id="vt-modes"></tbody></table></div>
+    <div class="carte"><strong>Par vendeur</strong><table><tbody id="vt-vendeurs"></tbody></table></div>
+  </div>
+  <div class="carte">
+    <strong>Détail des ventes</strong>
+    <table class="tab-ventes">
+      <thead><tr><th>N°</th><th>Date</th><th class="c-masque">Vendeur</th><th>Paiement</th><th class="num">Total</th><th></th></tr></thead>
+      <tbody id="vt-liste"></tbody>
+    </table>
+  </div>
+</section>
+
+<!-- ============ Réglages ============ -->
+<section id="v-reglages" class="vue cache">
+  <form class="carte" id="form-reglages" style="max-width:560px">
+    <strong>Informations imprimées sur les tickets</strong>
+    <p class="aide" style="margin-bottom:12px">Ces réglages sont propres à cet appareil.</p>
+    <div class="champ"><label for="r-nom">Nom de la boutique</label><input type="text" id="r-nom"></div>
+    <div class="champ"><label for="r-adresse">Adresse</label><input type="text" id="r-adresse"></div>
+    <div class="champ"><label for="r-tel">Téléphone</label><input type="text" id="r-tel"></div>
+    <div class="champ"><label for="r-ninea">NINEA / RC (facultatif)</label><input type="text" id="r-ninea"></div>
+    <div class="champ"><label for="r-message">Message en bas du ticket</label><input type="text" id="r-message"></div>
+    <div class="champ"><label for="r-format">Format d'impression par défaut</label>
+      <select id="r-format"><option value="80">Ticket 80 mm</option><option value="A5">Imprimante de bureau A5 portrait</option></select></div>
+    <label class="choix"><input type="checkbox" id="r-auto"> <span>Imprimer le ticket automatiquement après chaque vente</span></label>
+    <div class="ligne"><button type="button" class="btn" id="b-test-ticket">Imprimer un ticket d'essai</button><span class="espace"></span><button type="submit" class="btn primaire">Enregistrer</button></div>
+  </form>
+</section>
+
+<!-- ============ Articles ============ -->
+<section id="v-articles" class="vue cache">
+  <section class="carte">
+    <div class="ligne">
+      <div class="stats">
+        <div><b id="st-nb">0</b>articles</div>
+        <div><b id="st-cat">0</b>catégories</div>
+        <div><b id="st-rupt">0</b>en rupture</div>
+      </div>
+      <span class="espace"></span>
+      <button class="btn" id="b-modele">Télécharger le modèle Excel</button>
+      <button class="btn primaire" id="b-importer">Importer un fichier Excel</button>
+      <input type="file" id="f-import" accept=".xlsx,.xls,.csv,.ods" hidden>
+    </div>
+    <p class="aide">Colonnes attendues : Ref-Article, Désignation, Prix, Catégorie, Stock. Les articles déjà présents sont mis à jour d'après leur référence.</p>
+  </section>
+
+  <section class="carte">
+    <div class="ligne">
+      <strong>Liste des articles</strong>
+      <span class="espace"></span>
+      <button class="btn petit" id="b-ajouter">+ Nouvel article</button>
+      <button class="btn petit" id="b-exporter">Exporter en Excel</button>
+      <button class="btn petit danger" id="b-vider">Tout supprimer</button>
+    </div>
+    <div class="filtres">
+      <input type="search" id="q" placeholder="Rechercher par référence ou désignation…" autocomplete="off">
+      <select id="fcat"><option value="">Toutes les catégories</option></select>
+    </div>
+    <table class="articles">
+      <thead><tr><th>Réf.</th><th>Désignation</th><th>Catégorie</th><th class="num">Prix</th><th class="num">Stock</th><th></th></tr></thead>
+      <tbody id="liste"></tbody>
+    </table>
+    <div class="pagination" id="pagination"></div>
+  </section>
+</section>
+</main>
+
+<!-- Fenêtre paiement -->
+<div class="modal-fond" id="m-paiement">
+  <div class="modal" id="paiement-saisie">
+    <h2>Encaisser <span id="p-total"></span></h2>
+    <div class="modes" id="p-modes"></div>
+    <div id="p-especes">
+      <div class="champ"><label for="p-recu">Montant reçu (FCFA)</label><input type="number" id="p-recu" min="0" step="1" inputmode="numeric"></div>
+      <div class="rapides" id="p-rapides"></div>
+      <div class="rendu" id="p-rendu"><span>À rendre</span><b>0 FCFA</b></div>
+    </div>
+    <div id="p-autre" class="cache">
+      <div class="champ"><label for="p-refpaie">Référence de la transaction (facultatif)</label><input type="text" id="p-refpaie" autocomplete="off"></div>
+    </div>
+    <div class="ligne"><span class="espace"></span>
+      <button class="btn" data-fermer>Retour</button>
+      <button class="btn primaire" id="b-valider-vente">Valider la vente</button>
+    </div>
+  </div>
+</div>
+
+<!-- Fenêtre vente terminée -->
+<div class="modal-fond" id="m-succes">
+  <div class="modal succes">
+    <div class="coche">✓</div>
+    <h2>Vente enregistrée</h2>
+    <p id="s-texte"></p>
+    <div class="ligne" style="justify-content:center;margin-bottom:10px">
+      <button class="btn" data-imprimer="80">Ticket 80 mm</button>
+      <button class="btn" data-imprimer="A5">Ticket A5</button>
+    </div>
+    <button class="btn primaire grand" id="b-nouvelle-vente">Nouvelle vente</button>
+  </div>
+</div>
+
+<!-- Fenêtre vendeur -->
+<div class="modal-fond" id="m-vendeur">
+  <form class="modal" id="form-vendeur">
+    <h2 id="v-titre">Vendeur</h2>
+    <div class="champ"><label for="v-nom">Nom affiché</label><input type="text" id="v-nom" required></div>
+    <div class="champ"><label for="v-login">Identifiant</label><input type="text" id="v-login" autocapitalize="off" required></div>
+    <div class="champ"><label for="v-mdp" id="v-mdp-label">Mot de passe</label><input type="password" id="v-mdp" autocomplete="new-password"></div>
+    <div class="champ"><label for="v-role">Rôle</label><select id="v-role"><option value="vendeur">Vendeur (caisse uniquement)</option><option value="admin">Administrateur</option></select></div>
+    <label class="choix"><input type="checkbox" id="v-actif" checked> <span>Compte actif</span></label>
+    <div class="ligne"><span class="espace"></span>
+      <button type="button" class="btn" data-fermer>Annuler</button>
+      <button type="submit" class="btn primaire">Enregistrer</button>
+    </div>
+  </form>
+</div>
+
+<!-- Fenêtre article -->
+<div class="modal-fond" id="m-article">
+  <form class="modal" id="form-article">
+    <h2 id="m-article-titre">Article</h2>
+    <div class="champ"><label for="a-ref">Ref-Article</label><input type="text" id="a-ref" required></div>
+    <div class="champ"><label for="a-des">Désignation</label><input type="text" id="a-des" required></div>
+    <div class="champ"><label for="a-prix">Prix (FCFA)</label><input type="number" id="a-prix" min="0" step="1" required></div>
+    <div class="champ"><label for="a-cat">Catégorie</label><input type="text" id="a-cat" list="dl-cat"><datalist id="dl-cat"></datalist></div>
+    <div class="champ"><label for="a-stock">Stock</label><input type="number" id="a-stock" step="1" value="0"></div>
+    <div class="ligne"><span class="espace"></span>
+      <button type="button" class="btn" data-fermer>Annuler</button>
+      <button type="submit" class="btn primaire">Enregistrer</button>
+    </div>
+  </form>
+</div>
+
+<!-- Fenêtre import -->
+<div class="modal-fond" id="m-import">
+  <div class="modal">
+    <h2>Importer des articles</h2>
+    <div class="rapport" id="import-rapport"></div>
+    <label class="choix"><input type="checkbox" id="import-remplacer"> <span>Remplacer tout le catalogue (les articles absents du fichier seront supprimés)</span></label>
+    <div class="ligne"><span class="espace"></span>
+      <button class="btn" data-fermer>Annuler</button>
+      <button class="btn primaire" id="b-import-ok">Importer</button>
+    </div>
+  </div>
+</div>
+
+<!-- Fenêtre confirmation -->
+<div class="modal-fond" id="m-confirm">
+  <div class="modal">
+    <h2 id="c-titre">Confirmer</h2>
+    <p id="c-texte"></p>
+    <div class="ligne"><span class="espace"></span>
+      <button class="btn" data-fermer>Annuler</button>
+      <button class="btn primaire" id="c-ok">Confirmer</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+<div id="zone-impression"></div>
+<style id="style-page"></style>
+
+<script>/*__XLSX__*/</script>
+<script>
+"use strict";
+/* ===================== Base de données locale (IndexedDB) ===================== */
+const DB = (() => {
+  let dbp;
+  function ouvrir(){
+    if(!dbp) dbp = new Promise((ok, ko) => {
+      const r = indexedDB.open("caisse-boutique", 1);
+      r.onupgradeneeded = () => {
+        const db = r.result;
+        if(!db.objectStoreNames.contains("articles")) db.createObjectStore("articles", {keyPath:"ref"});
+        if(!db.objectStoreNames.contains("vendeurs")) db.createObjectStore("vendeurs", {keyPath:"login"});
+        if(!db.objectStoreNames.contains("ventes")) { const s = db.createObjectStore("ventes", {keyPath:"id", autoIncrement:true}); s.createIndex("date","date"); }
+        if(!db.objectStoreNames.contains("reglages")) db.createObjectStore("reglages", {keyPath:"cle"});
+      };
+      r.onsuccess = () => ok(r.result);
+      r.onerror = () => ko(r.error);
+    });
+    return dbp;
+  }
+  async function tx(store, mode, fn){
+    const db = await ouvrir();
+    return new Promise((ok, ko) => {
+      const t = db.transaction(store, mode);
+      const s = t.objectStore(store);
+      let res;
+      Promise.resolve(fn(s)).then(v => res = v);
+      t.oncomplete = () => ok(res);
+      t.onerror = () => ko(t.error);
+      t.onabort = () => ko(t.error);
+    });
+  }
+  const req = r => new Promise((ok, ko) => { r.onsuccess = () => ok(r.result); r.onerror = () => ko(r.error); });
+  return {
+    tous: store => tx(store, "readonly", s => req(s.getAll())),
+    mettre: (store, obj) => tx(store, "readwrite", s => { s.put(obj); }),
+    mettrePlusieurs: (store, liste, viderAvant) => tx(store, "readwrite", s => { if(viderAvant) s.clear(); for(const o of liste) s.put(o); }),
+    supprimer: (store, cle) => tx(store, "readwrite", s => { s.delete(cle); }),
+    vider: store => tx(store, "readwrite", s => { s.clear(); }),
+    lire: (store, cle) => tx(store, "readonly", s => req(s.get(cle))),
+    ventesEntre: (debut, fin) => tx("ventes", "readonly", s => req(s.index("date").getAll(IDBKeyRange.bound(debut, fin)))),
+    // Enregistre la vente et diminue le stock dans une seule transaction
+    async enregistrerVente(vente){
+      const db = await ouvrir();
+      return new Promise((ok, ko) => {
+        const t = db.transaction(["articles", "ventes"], "readwrite");
+        const sa = t.objectStore("articles");
+        for(const l of vente.lignes){
+          const r = sa.get(l.ref);
+          r.onsuccess = () => { if(r.result){ r.result.stock -= l.qte; sa.put(r.result); } };
+        }
+        const rv = t.objectStore("ventes").add(vente);
+        rv.onsuccess = () => { vente.id = rv.result; };
+        t.oncomplete = () => ok(vente);
+        t.onerror = () => ko(t.error);
+        t.onabort = () => ko(t.error);
+      });
+    },
+  };
+})();
+
+/* ===================== Outils ===================== */
+const $ = id => document.getElementById(id);
+const fmt = new Intl.NumberFormat("fr-FR", {maximumFractionDigits:0});
+const fcfa = n => fmt.format(Math.round(n || 0)).replace(/ | /g, " ") + " FCFA";
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const normal = s => String(s ?? "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/[^a-z0-9]/g, "");
+function nombre(v){
+  if(typeof v === "number") return isFinite(v) ? v : NaN;
+  const t = String(v ?? "").replace(/fcfa|cfa|f/gi, "").replace(/[\s  ]/g, "").replace(",", ".");
+  return t === "" ? NaN : Number(t);
+}
+let toastMinuteur;
+function toast(msg){ const t = $("toast"); t.textContent = msg; t.classList.add("visible"); clearTimeout(toastMinuteur); toastMinuteur = setTimeout(() => t.classList.remove("visible"), 2800); }
+function ouvrir(id){ $(id).classList.add("ouvert"); }
+function fermer(id){ $(id).classList.remove("ouvert"); }
+document.querySelectorAll("[data-fermer]").forEach(b => b.addEventListener("click", () => b.closest(".modal-fond").classList.remove("ouvert")));
+function confirmer(titre, texte, libelle){
+  return new Promise(ok => {
+    $("c-titre").textContent = titre; $("c-texte").textContent = texte; $("c-ok").textContent = libelle || "Confirmer";
+    const fin = v => { $("c-ok").onclick = null; fermer("m-confirm"); ok(v); };
+    $("c-ok").onclick = () => fin(true);
+    $("m-confirm").querySelector("[data-fermer]").onclick = () => fin(false);
+    ouvrir("m-confirm");
+  });
+}
+function telecharger(nomFichier, classeur){ XLSX.writeFile(classeur, nomFichier); }
+
+/* ===================== Articles ===================== */
+const COLONNES = ["Ref-Article", "Désignation", "Prix", "Catégorie", "Stock"];
+const ALIAS = {
+  ref: ["refarticle","ref","reference","referencearticle","code","codearticle"],
+  designation: ["designation","libelle","nom","article","produit","description"],
+  prix: ["prix","prixdevente","prixvente","pu","prixunitaire","tarif"],
+  categorie: ["categorie","categories","famille","rayon"],
+  stock: ["stock","quantite","qte","qty"],
+};
+let articles = [];     // tableau trié
+let page = 0;
+const PAR_PAGE = 50;
+
+async function chargerArticles(){
+  articles = await DB.tous("articles");
+  articles.sort((a, b) => a.designation.localeCompare(b.designation, "fr", {sensitivity:"base", numeric:true}));
+  majCategories();
+  afficher();
+}
+
+function categories(){ return [...new Set(articles.map(a => a.categorie).filter(Boolean))].sort((a, b) => a.localeCompare(b, "fr")); }
+
+function majCategories(){
+  const cats = categories();
+  const sel = $("fcat"), v = sel.value;
+  sel.innerHTML = '<option value="">Toutes les catégories</option>' + cats.map(c => `<option>${esc(c)}</option>`).join("");
+  sel.value = cats.includes(v) ? v : "";
+  $("dl-cat").innerHTML = cats.map(c => `<option value="${esc(c)}">`).join("");
+  $("st-nb").textContent = fmt.format(articles.length);
+  $("st-cat").textContent = fmt.format(cats.length);
+  $("st-rupt").textContent = fmt.format(articles.filter(a => a.stock <= 0).length);
+}
+
+function filtres(){
+  const q = normal($("q").value), cat = $("fcat").value;
+  return articles.filter(a => (!cat || a.categorie === cat) && (!q || normal(a.ref).includes(q) || normal(a.designation).includes(q)));
+}
+
+function afficher(){
+  const liste = filtres();
+  const nbPages = Math.max(1, Math.ceil(liste.length / PAR_PAGE));
+  if(page >= nbPages) page = nbPages - 1;
+  const morceau = liste.slice(page * PAR_PAGE, (page + 1) * PAR_PAGE);
+  const tb = $("liste");
+  if(!articles.length){
+    tb.innerHTML = `<tr><td colspan="6" class="vide">Aucun article pour l'instant.<br>Importez votre fichier Excel ou ajoutez un article.</td></tr>`;
+  } else if(!liste.length){
+    tb.innerHTML = `<tr><td colspan="6" class="vide">Aucun article ne correspond à la recherche.</td></tr>`;
+  } else {
+    tb.innerHTML = morceau.map(a => `<tr class="${a.stock <= 0 ? "stock-nul" : a.stock <= 5 ? "stock-bas" : ""}">
+      <td class="c-ref">${esc(a.ref)}</td>
+      <td class="c-des">${esc(a.designation)}</td>
+      <td class="c-cat">${a.categorie ? `<span class="badge">${esc(a.categorie)}</span>` : ""}</td>
+      <td class="num">${fcfa(a.prix)}</td>
+      <td class="num stock">${fmt.format(a.stock)}</td>
+      <td class="num c-act"><button class="btn petit" data-modif="${esc(a.ref)}">Modifier</button> <button class="btn petit danger" data-suppr="${esc(a.ref)}">Supprimer</button></td>
+    </tr>`).join("");
+  }
+  $("pagination").innerHTML = liste.length > PAR_PAGE
+    ? `<button class="btn petit" id="p-prec" ${page === 0 ? "disabled" : ""}>‹ Précédent</button>
+       <span>Page ${page + 1} / ${nbPages} · ${fmt.format(liste.length)} articles</span>
+       <button class="btn petit" id="p-suiv" ${page >= nbPages - 1 ? "disabled" : ""}>Suivant ›</button>`
+    : (liste.length ? `<span>${fmt.format(liste.length)} article${liste.length > 1 ? "s" : ""}</span>` : "");
+  if($("p-prec")) $("p-prec").onclick = () => { page--; afficher(); };
+  if($("p-suiv")) $("p-suiv").onclick = () => { page++; afficher(); };
+}
+
+$("q").addEventListener("input", () => { page = 0; afficher(); });
+$("fcat").addEventListener("change", () => { page = 0; afficher(); });
+
+$("liste").addEventListener("click", async e => {
+  const m = e.target.closest("[data-modif]"), s = e.target.closest("[data-suppr]");
+  if(m) editer(articles.find(a => a.ref === m.dataset.modif));
+  if(s){
+    const a = articles.find(x => x.ref === s.dataset.suppr);
+    if(await confirmer("Supprimer l'article", `Supprimer « ${a.designation} » (${a.ref}) ?`, "Supprimer")){
+      await DB.supprimer("articles", a.ref); await chargerArticles(); toast("Article supprimé");
+    }
+  }
+});
+
+/* --- Ajout / modification --- */
+let refEnEdition = null;
+function editer(a){
+  refEnEdition = a ? a.ref : null;
+  $("m-article-titre").textContent = a ? "Modifier l'article" : "Nouvel article";
+  $("a-ref").value = a ? a.ref : "";
+  $("a-des").value = a ? a.designation : "";
+  $("a-prix").value = a ? a.prix : "";
+  $("a-cat").value = a ? a.categorie : "";
+  $("a-stock").value = a ? a.stock : 0;
+  ouvrir("m-article");
+  setTimeout(() => $(a ? "a-des" : "a-ref").focus(), 50);
+}
+$("b-ajouter").onclick = () => editer(null);
+$("form-article").addEventListener("submit", async e => {
+  e.preventDefault();
+  const a = {
+    ref: $("a-ref").value.trim(),
+    designation: $("a-des").value.trim(),
+    prix: Math.round(Number($("a-prix").value)),
+    categorie: $("a-cat").value.trim(),
+    stock: Math.round(Number($("a-stock").value) || 0),
+  };
+  if(!a.ref || !a.designation || !(a.prix >= 0)) return toast("Référence, désignation et prix sont obligatoires");
+  if(a.ref !== refEnEdition && articles.some(x => x.ref === a.ref)) return toast(`La référence ${a.ref} existe déjà`);
+  if(refEnEdition && a.ref !== refEnEdition) await DB.supprimer("articles", refEnEdition);
+  await DB.mettre("articles", a);
+  fermer("m-article");
+  await chargerArticles();
+  toast(refEnEdition ? "Article modifié" : "Article ajouté");
+});
+
+/* --- Modèle et export Excel --- */
+function classeurArticles(liste){
+  const lignes = liste.map(a => ({"Ref-Article": a.ref, "Désignation": a.designation, "Prix": a.prix, "Catégorie": a.categorie, "Stock": a.stock}));
+  const ws = XLSX.utils.json_to_sheet(lignes, {header: COLONNES});
+  ws["!cols"] = [{wch:14},{wch:36},{wch:12},{wch:18},{wch:10}];
+  const wb = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb, ws, "Articles");
+  return wb;
+}
+$("b-modele").onclick = () => telecharger("modele-articles.xlsx", classeurArticles([
+  {ref:"A001", designation:"Exemple : Riz parfumé 5 kg", prix:4500, categorie:"Alimentation", stock:20},
+  {ref:"A002", designation:"Exemple : Savon de Marseille", prix:500, categorie:"Hygiène", stock:48},
+]));
+$("b-exporter").onclick = () => {
+  if(!articles.length) return toast("Aucun article à exporter");
+  const d = new Date().toISOString().slice(0, 10);
+  telecharger(`articles-${d}.xlsx`, classeurArticles(articles));
+};
+$("b-vider").onclick = async () => {
+  if(!articles.length) return toast("Le catalogue est déjà vide");
+  if(await confirmer("Tout supprimer", `Supprimer les ${fmt.format(articles.length)} articles du catalogue ? Cette action est définitive.`, "Tout supprimer")){
+    await DB.vider("articles"); await chargerArticles(); toast("Catalogue vidé");
+  }
+};
+
+/* --- Import Excel --- */
+let importPret = null;
+
+function lireClasseur(fichier){
+  return new Promise((ok, ko) => {
+    const r = new FileReader();
+    r.onload = () => { try { ok(XLSX.read(new Uint8Array(r.result), {type:"array"})); } catch(e){ ko(e); } };
+    r.onerror = () => ko(r.error);
+    r.readAsArrayBuffer(fichier);
+  });
+}
+
+function analyser(wb){
+  // Cherche la première feuille contenant une ligne d'en-têtes reconnue
+  for(const nom of wb.SheetNames){
+    const lignes = XLSX.utils.sheet_to_json(wb.Sheets[nom], {header:1, defval:"", raw:true, blankrows:false});
+    for(let i = 0; i < Math.min(lignes.length, 15); i++){
+      const idx = {};
+      lignes[i].forEach((cell, j) => {
+        const n = normal(cell);
+        for(const [cle, alias] of Object.entries(ALIAS)) if(idx[cle] === undefined && alias.includes(n)) idx[cle] = j;
+      });
+      if(idx.ref !== undefined && idx.designation !== undefined && idx.prix !== undefined)
+        return {feuille: nom, idx, lignes: lignes.slice(i + 1), ligneEntete: i + 1};
+    }
+  }
+  return null;
+}
+
+function valider(a){
+  const valides = new Map(), erreurs = [];
+  a.lignes.forEach((l, k) => {
+    const num = a.ligneEntete + k + 1;
+    const ref = String(l[a.idx.ref] ?? "").trim();
+    const des = String(l[a.idx.designation] ?? "").trim();
+    const prixBrut = l[a.idx.prix];
+    if(!ref && !des && (prixBrut === "" || prixBrut == null)) return; // ligne vide
+    if(!ref) return erreurs.push(`Ligne ${num} : référence manquante`);
+    if(!des) return erreurs.push(`Ligne ${num} (${ref}) : désignation manquante`);
+    const prix = nombre(prixBrut);
+    if(!(prix >= 0)) return erreurs.push(`Ligne ${num} (${ref}) : prix invalide « ${prixBrut} »`);
+    let stock = a.idx.stock !== undefined ? nombre(l[a.idx.stock]) : 0;
+    if(isNaN(stock)) stock = 0;
+    const cat = a.idx.categorie !== undefined ? String(l[a.idx.categorie] ?? "").trim() : "";
+    if(valides.has(ref)) erreurs.push(`Ligne ${num} : référence ${ref} en double, la dernière ligne est conservée`);
+    valides.set(ref, {ref, designation: des, prix: Math.round(prix), categorie: cat, stock: Math.round(stock)});
+  });
+  return {articles: [...valides.values()], erreurs};
+}
+
+$("b-importer").onclick = () => $("f-import").click();
+$("f-import").addEventListener("change", async e => {
+  const f = e.target.files[0]; e.target.value = "";
+  if(!f) return;
+  let wb;
+  try { wb = await lireClasseur(f); } catch(err){ return toast("Impossible de lire ce fichier"); }
+  const a = analyser(wb);
+  const rap = $("import-rapport");
+  $("import-remplacer").checked = false;
+  if(!a){
+    importPret = null;
+    rap.innerHTML = `<p>Le fichier <b>${esc(f.name)}</b> ne contient pas les colonnes attendues.</p>
+      <p>Il faut au minimum les colonnes <b>Ref-Article</b>, <b>Désignation</b> et <b>Prix</b> sur la première ligne. Téléchargez le modèle Excel pour partir d'un fichier correct.</p>`;
+    $("b-import-ok").disabled = true;
+    return ouvrir("m-import");
+  }
+  const v = valider(a);
+  const existants = new Set(articles.map(x => x.ref));
+  const nouveaux = v.articles.filter(x => !existants.has(x.ref)).length;
+  importPret = v.articles;
+  const manque = ["categorie", "stock"].filter(c => a.idx[c] === undefined).map(c => c === "stock" ? "Stock (mis à 0)" : "Catégorie (laissée vide)");
+  rap.innerHTML = `<p>Fichier <b>${esc(f.name)}</b>, feuille « ${esc(a.feuille)} »</p>
+    <p><b>${fmt.format(v.articles.length)}</b> articles valides : <b>${fmt.format(nouveaux)}</b> nouveaux, <b>${fmt.format(v.articles.length - nouveaux)}</b> mis à jour.</p>
+    ${manque.length ? `<p>Colonnes absentes : ${manque.join(", ")}.</p>` : ""}
+    ${v.erreurs.length ? `<p><b>${fmt.format(v.erreurs.length)}</b> ligne(s) ignorée(s) ou à vérifier :</p><ul>${v.erreurs.slice(0, 200).map(x => `<li>${esc(x)}</li>`).join("")}${v.erreurs.length > 200 ? `<li>… et ${v.erreurs.length - 200} autres</li>` : ""}</ul>` : ""}`;
+  $("b-import-ok").disabled = v.articles.length === 0;
+  ouvrir("m-import");
+});
+$("b-import-ok").onclick = async () => {
+  if(!importPret) return;
+  const remplacer = $("import-remplacer").checked;
+  $("b-import-ok").disabled = true;
+  await DB.mettrePlusieurs("articles", importPret, remplacer);
+  const n = importPret.length; importPret = null;
+  fermer("m-import"); $("b-import-ok").disabled = false;
+  page = 0;
+  await chargerArticles();
+  toast(`${fmt.format(n)} articles importés`);
+};
+
+/* ===================== Mots de passe (SHA-256 salé) ===================== */
+function sha256(texte){
+  const K = [0x428a2f98,0x71374491,0xb5c0fbcf,0xe9b5dba5,0x3956c25b,0x59f111f1,0x923f82a4,0xab1c5ed5,0xd807aa98,0x12835b01,0x243185be,0x550c7dc3,0x72be5d74,0x80deb1fe,0x9bdc06a7,0xc19bf174,0xe49b69c1,0xefbe4786,0x0fc19dc6,0x240ca1cc,0x2de92c6f,0x4a7484aa,0x5cb0a9dc,0x76f988da,0x983e5152,0xa831c66d,0xb00327c8,0xbf597fc7,0xc6e00bf3,0xd5a79147,0x06ca6351,0x14292967,0x27b70a85,0x2e1b2138,0x4d2c6dfc,0x53380d13,0x650a7354,0x766a0abb,0x81c2c92e,0x92722c85,0xa2bfe8a1,0xa81a664b,0xc24b8b70,0xc76c51a3,0xd192e819,0xd6990624,0xf40e3585,0x106aa070,0x19a4c116,0x1e376c08,0x2748774c,0x34b0bcb5,0x391c0cb3,0x4ed8aa4a,0x5b9cca4f,0x682e6ff3,0x748f82ee,0x78a5636f,0x84c87814,0x8cc70208,0x90befffa,0xa4506ceb,0xbef9a3f7,0xc67178f2];
+  const o = new TextEncoder().encode(texte);
+  const l = o.length, n = ((l + 9 + 63) >> 6) << 6;
+  const m = new Uint8Array(n); m.set(o); m[l] = 0x80;
+  const dv = new DataView(m.buffer); dv.setUint32(n - 4, l * 8); dv.setUint32(n - 8, Math.floor(l / 0x20000000));
+  let H = [0x6a09e667,0xbb67ae85,0x3c6ef372,0xa54ff53a,0x510e527f,0x9b05688c,0x1f83d9ab,0x5be0cd19];
+  const W = new Uint32Array(64), rot = (x, k) => (x >>> k) | (x << (32 - k));
+  for(let i = 0; i < n; i += 64){
+    for(let t = 0; t < 16; t++) W[t] = dv.getUint32(i + t * 4);
+    for(let t = 16; t < 64; t++){
+      const s0 = rot(W[t-15], 7) ^ rot(W[t-15], 18) ^ (W[t-15] >>> 3);
+      const s1 = rot(W[t-2], 17) ^ rot(W[t-2], 19) ^ (W[t-2] >>> 10);
+      W[t] = (W[t-16] + s0 + W[t-7] + s1) | 0;
+    }
+    let [a, b, c, d, e, f, g, h] = H;
+    for(let t = 0; t < 64; t++){
+      const t1 = (h + (rot(e, 6) ^ rot(e, 11) ^ rot(e, 25)) + ((e & f) ^ (~e & g)) + K[t] + W[t]) | 0;
+      const t2 = ((rot(a, 2) ^ rot(a, 13) ^ rot(a, 22)) + ((a & b) ^ (a & c) ^ (b & c))) | 0;
+      h = g; g = f; f = e; e = (d + t1) | 0; d = c; c = b; b = a; a = (t1 + t2) | 0;
+    }
+    H = H.map((v, k) => (v + [a, b, c, d, e, f, g, h][k]) | 0);
+  }
+  return H.map(v => (v >>> 0).toString(16).padStart(8, "0")).join("");
+}
+function sel(){ const a = new Uint8Array(16); crypto.getRandomValues(a); return [...a].map(x => x.toString(16).padStart(2, "0")).join(""); }
+function hacher(mdp, s){ let h = s + ":" + mdp; for(let i = 0; i < 1000; i++) h = sha256(h + s); return h; }
+
+/* ===================== Utilisateurs et navigation ===================== */
+let utilisateur = null;
+let vendeurs = [];
+let modeCreationAdmin = false;
+const normLogin = s => s.trim().toLowerCase();
+
+async function chargerVendeurs(){ vendeurs = await DB.tous("vendeurs"); vendeurs.sort((a, b) => a.nom.localeCompare(b.nom, "fr")); }
+
+function montrerVue(nom){
+  if(utilisateur && utilisateur.role !== "admin" && ["articles", "vendeurs", "reglages"].includes(nom)) nom = "caisse";
+  document.querySelectorAll(".vue").forEach(v => v.classList.toggle("cache", v.id !== "v-" + nom));
+  document.querySelectorAll("nav [data-vue]").forEach(b => b.classList.toggle("actif", b.dataset.vue === nom));
+  if(nom === "caisse"){ afficherCaisse(); setTimeout(() => $("c-q").focus(), 50); }
+  if(nom === "articles") afficher();
+  if(nom === "vendeurs") afficherVendeurs();
+  if(nom === "ventes") ouvrirVentes();
+  if(nom === "reglages") afficherReglages();
+}
+document.querySelectorAll("nav [data-vue]").forEach(b => b.addEventListener("click", () => montrerVue(b.dataset.vue)));
+
+function ecranConnexion(){
+  utilisateur = null; sessionStorage.removeItem("caisse-utilisateur");
+  $("entete").classList.add("cache");
+  modeCreationAdmin = vendeurs.length === 0;
+  $("cx-titre").textContent = modeCreationAdmin ? "Bienvenue" : "Connexion";
+  $("cx-texte").textContent = modeCreationAdmin ? "Créez le compte administrateur de la boutique. Il servira à gérer les articles et les vendeurs." : "Identifiez-vous pour ouvrir la caisse.";
+  $("cx-champ-nom").classList.toggle("cache", !modeCreationAdmin);
+  $("cx-champ-mdp2").classList.toggle("cache", !modeCreationAdmin);
+  $("cx-ok").textContent = modeCreationAdmin ? "Créer le compte" : "Se connecter";
+  $("cx-mdp").value = ""; $("cx-mdp2").value = ""; $("cx-erreur").textContent = "";
+  document.querySelectorAll(".vue").forEach(v => v.classList.toggle("cache", v.id !== "v-connexion"));
+  setTimeout(() => $(modeCreationAdmin ? "cx-nom" : "cx-login").focus(), 50);
+}
+
+function ouvrirSession(v){
+  utilisateur = v;
+  sessionStorage.setItem("caisse-utilisateur", v.login);
+  $("entete").classList.remove("cache");
+  $("u-nom").textContent = v.nom + (v.role === "admin" ? " (admin)" : "");
+  document.querySelectorAll("[data-admin]").forEach(b => b.classList.toggle("cache", v.role !== "admin"));
+  montrerVue("caisse");
+}
+
+$("form-connexion").addEventListener("submit", async e => {
+  e.preventDefault();
+  const login = normLogin($("cx-login").value), mdp = $("cx-mdp").value;
+  const err = t => $("cx-erreur").textContent = t;
+  if(modeCreationAdmin){
+    const nom = $("cx-nom").value.trim();
+    if(!nom || !login) return err("Nom et identifiant obligatoires");
+    if(mdp.length < 4) return err("Le mot de passe doit faire au moins 4 caractères");
+    if(mdp !== $("cx-mdp2").value) return err("Les deux mots de passe ne correspondent pas");
+    const s = sel();
+    const v = {login, nom, role:"admin", actif:true, sel:s, hash:hacher(mdp, s), cree:new Date().toISOString()};
+    await DB.mettre("vendeurs", v); await chargerVendeurs();
+    return ouvrirSession(v);
+  }
+  const v = vendeurs.find(x => x.login === login);
+  if(!v || v.hash !== hacher(mdp, v.sel)) return err("Identifiant ou mot de passe incorrect");
+  if(!v.actif) return err("Ce compte est désactivé. Contactez l'administrateur.");
+  ouvrirSession(v);
+});
+$("b-deconnexion").onclick = async () => {
+  if(panier.length && !(await confirmer("Déconnexion", "Une vente est en cours. Se déconnecter quand même ? Le panier sera vidé.", "Se déconnecter"))) return;
+  panier = []; ecranConnexion();
+};
+
+/* ===================== Gestion des vendeurs ===================== */
+function afficherVendeurs(){
+  $("liste-vendeurs").innerHTML = vendeurs.map(v => `<tr>
+    <td>${esc(v.nom)}</td><td>${esc(v.login)}</td>
+    <td>${v.role === "admin" ? "Administrateur" : "Vendeur"}</td>
+    <td>${v.actif ? '<span class="badge">Actif</span>' : '<span style="color:var(--rouge)">Désactivé</span>'}</td>
+    <td class="num"><button class="btn petit" data-vmodif="${esc(v.login)}">Modifier</button> ${v.login !== utilisateur.login ? `<button class="btn petit danger" data-vsuppr="${esc(v.login)}">Supprimer</button>` : ""}</td>
+  </tr>`).join("");
+}
+let loginEnEdition = null;
+function editerVendeur(v){
+  loginEnEdition = v ? v.login : null;
+  $("v-titre").textContent = v ? "Modifier le vendeur" : "Nouveau vendeur";
+  $("v-nom").value = v ? v.nom : "";
+  $("v-login").value = v ? v.login : ""; $("v-login").disabled = !!v;
+  $("v-mdp").value = ""; $("v-mdp").required = !v;
+  $("v-mdp-label").textContent = v ? "Nouveau mot de passe (laisser vide pour ne pas changer)" : "Mot de passe";
+  $("v-role").value = v ? v.role : "vendeur";
+  $("v-actif").checked = v ? v.actif : true;
+  const soiMeme = v && v.login === utilisateur.login;
+  $("v-role").disabled = soiMeme; $("v-actif").disabled = soiMeme;
+  ouvrir("m-vendeur");
+  setTimeout(() => $("v-nom").focus(), 50);
+}
+$("b-ajouter-vendeur").onclick = () => editerVendeur(null);
+$("liste-vendeurs").addEventListener("click", async e => {
+  const m = e.target.closest("[data-vmodif]"), s = e.target.closest("[data-vsuppr]");
+  if(m) editerVendeur(vendeurs.find(v => v.login === m.dataset.vmodif));
+  if(s){
+    const v = vendeurs.find(x => x.login === s.dataset.vsuppr);
+    if(await confirmer("Supprimer le vendeur", `Supprimer le compte de ${v.nom} (${v.login}) ? Ses ventes passées restent enregistrées.`, "Supprimer")){
+      await DB.supprimer("vendeurs", v.login); await chargerVendeurs(); afficherVendeurs(); toast("Vendeur supprimé");
+    }
+  }
+});
+$("form-vendeur").addEventListener("submit", async e => {
+  e.preventDefault();
+  const login = loginEnEdition || normLogin($("v-login").value);
+  const nom = $("v-nom").value.trim(), mdp = $("v-mdp").value;
+  if(!login || !nom) return toast("Nom et identifiant obligatoires");
+  if(!loginEnEdition && vendeurs.some(v => v.login === login)) return toast(`L'identifiant ${login} existe déjà`);
+  if(mdp && mdp.length < 4) return toast("Le mot de passe doit faire au moins 4 caractères");
+  const ancien = vendeurs.find(v => v.login === loginEnEdition) || {cree:new Date().toISOString()};
+  const v = {...ancien, login, nom, role:$("v-role").value, actif:$("v-actif").checked};
+  if(mdp){ v.sel = sel(); v.hash = hacher(mdp, v.sel); }
+  await DB.mettre("vendeurs", v); await chargerVendeurs();
+  if(v.login === utilisateur.login){ utilisateur = v; $("u-nom").textContent = v.nom + " (admin)"; }
+  fermer("m-vendeur"); afficherVendeurs();
+  toast(loginEnEdition ? "Vendeur modifié" : "Vendeur ajouté");
+});
+
+/* ===================== Caisse ===================== */
+const MODES = ["Espèces", "Wave", "Orange Money", "Free Money", "Autre"];
+let panier = [];          // {ref, designation, prix, qte}
+let catCaisse = "";
+const MAX_TUILES = 60;
+
+function afficherCaisse(){
+  const cats = categories();
+  if(catCaisse && !cats.includes(catCaisse)) catCaisse = "";
+  $("c-cats").innerHTML = ["", ...cats].map(c => `<button data-cat="${esc(c)}" class="${c === catCaisse ? "actif" : ""}">${c ? esc(c) : "Tous"}</button>`).join("");
+  afficherTuiles();
+  afficherPanier();
+}
+function afficherTuiles(){
+  const q = normal($("c-q").value);
+  const liste = articles.filter(a => (!catCaisse || a.categorie === catCaisse) && (!q || normal(a.ref).includes(q) || normal(a.designation).includes(q)));
+  $("c-grille").innerHTML = liste.slice(0, MAX_TUILES).map(a => `<button class="tuile ${a.stock <= 0 ? "rupture" : ""}" data-ajout="${esc(a.ref)}">
+    <span class="t-ref">${esc(a.ref)}</span><span class="t-des">${esc(a.designation)}</span>
+    <span class="t-prix">${fcfa(a.prix)}</span><span class="t-stock">Stock : ${fmt.format(a.stock)}</span></button>`).join("");
+  $("c-info").textContent = !articles.length ? "Aucun article. Un administrateur doit d'abord importer le catalogue."
+    : !liste.length ? "Aucun article trouvé."
+    : liste.length > MAX_TUILES ? `${fmt.format(liste.length)} articles : ${MAX_TUILES} affichés, précisez la recherche.` : "";
+}
+function ajouterAuPanier(ref, qte = 1){
+  const a = articles.find(x => x.ref === ref); if(!a) return;
+  const l = panier.find(x => x.ref === ref);
+  if(l) l.qte += qte; else panier.push({ref:a.ref, designation:a.designation, prix:a.prix, qte});
+  afficherPanier();
+}
+function afficherPanier(){
+  const total = panier.reduce((s, l) => s + l.prix * l.qte, 0);
+  $("c-panier").innerHTML = panier.length ? panier.map((l, i) => {
+    const a = articles.find(x => x.ref === l.ref);
+    const alerte = a && l.qte > a.stock ? `<span class="alerte">Stock disponible : ${fmt.format(a.stock)}</span>` : "";
+    return `<div class="lp"><span class="lp-des">${esc(l.designation)}</span><span class="lp-tot">${fcfa(l.prix * l.qte)}</span>
+      <span class="lp-pu">${fcfa(l.prix)} × ${l.qte}</span>
+      <span class="lp-qte"><button data-moins="${i}" aria-label="Diminuer">−</button><input type="number" min="0" value="${l.qte}" data-qte="${i}" inputmode="numeric"><button data-plus="${i}" aria-label="Augmenter">+</button></span>${alerte}</div>`;
+  }).join("") : `<p class="vide">Touchez un article pour l'ajouter</p>`;
+  $("c-total").textContent = fcfa(total);
+  $("b-encaisser").disabled = !panier.length;
+  const nb = panier.reduce((s, l) => s + l.qte, 0);
+  $("bm-nb").textContent = nb ? `${nb} article${nb > 1 ? "s" : ""} · voir la vente` : "Panier vide";
+  $("bm-total").textContent = fcfa(total);
+  $("bm-encaisser").disabled = !panier.length;
+}
+$("bm-voir").onclick = () => document.querySelector(".panier").scrollIntoView({behavior:"smooth"});
+$("bm-encaisser").onclick = () => $("b-encaisser").click();
+$("c-q").addEventListener("input", afficherTuiles);
+$("c-q").addEventListener("keydown", e => {
+  if(e.key !== "Enter") return;
+  e.preventDefault();
+  const v = $("c-q").value.trim(); if(!v) return;
+  const exact = articles.find(a => normal(a.ref) === normal(v));
+  const q = normal(v);
+  const res = exact ? [exact] : articles.filter(a => (!catCaisse || a.categorie === catCaisse) && (normal(a.ref).includes(q) || normal(a.designation).includes(q)));
+  if(res.length === 1){ ajouterAuPanier(res[0].ref); $("c-q").value = ""; afficherTuiles(); }
+  else toast(res.length ? "Plusieurs articles correspondent, touchez le bon" : "Article introuvable");
+});
+$("c-cats").addEventListener("click", e => { const b = e.target.closest("[data-cat]"); if(!b) return; catCaisse = b.dataset.cat; afficherCaisse(); });
+$("c-grille").addEventListener("click", e => { const b = e.target.closest("[data-ajout]"); if(b) ajouterAuPanier(b.dataset.ajout); });
+$("c-panier").addEventListener("click", e => {
+  const p = e.target.closest("[data-plus]"), m = e.target.closest("[data-moins]");
+  if(p) panier[p.dataset.plus].qte++;
+  if(m){ const i = +m.dataset.moins; if(--panier[i].qte <= 0) panier.splice(i, 1); }
+  if(p || m) afficherPanier();
+});
+$("c-panier").addEventListener("change", e => {
+  const i = e.target.dataset.qte; if(i === undefined) return;
+  const q = Math.round(Number(e.target.value));
+  if(!(q > 0)) panier.splice(+i, 1); else panier[i].qte = q;
+  afficherPanier();
+});
+$("b-annuler-vente").onclick = async () => {
+  if(panier.length && await confirmer("Vider la vente", "Retirer tous les articles de la vente en cours ?", "Vider")){ panier = []; afficherPanier(); }
+};
+
+/* --- Paiement --- */
+let modePaiement = "Espèces";
+const totalPanier = () => panier.reduce((s, l) => s + l.prix * l.qte, 0);
+function majRendu(){
+  const total = totalPanier(), recu = Math.round(Number($("p-recu").value) || 0);
+  const r = $("p-rendu");
+  if(!$("p-recu").value){ r.className = "rendu"; r.innerHTML = `<span>À rendre</span><b>—</b>`; return; }
+  if(recu >= total){ r.className = "rendu ok"; r.innerHTML = `<span>À rendre</span><b>${fcfa(recu - total)}</b>`; }
+  else { r.className = "rendu manque"; r.innerHTML = `<span>Il manque</span><b>${fcfa(total - recu)}</b>`; }
+}
+function choisirMode(m){
+  modePaiement = m;
+  $("p-modes").querySelectorAll("button").forEach(b => b.classList.toggle("actif", b.dataset.mode === m));
+  $("p-especes").classList.toggle("cache", m !== "Espèces");
+  $("p-autre").classList.toggle("cache", m === "Espèces");
+  setTimeout(() => $(m === "Espèces" ? "p-recu" : "p-refpaie").focus(), 50);
+}
+$("p-modes").innerHTML = MODES.map(m => `<button type="button" data-mode="${m}">${m}</button>`).join("");
+$("p-modes").addEventListener("click", e => { const b = e.target.closest("[data-mode]"); if(b) choisirMode(b.dataset.mode); });
+$("p-recu").addEventListener("input", majRendu);
+$("p-recu").addEventListener("keydown", e => { if(e.key === "Enter") $("b-valider-vente").click(); });
+$("p-rapides").addEventListener("click", e => { const b = e.target.closest("[data-montant]"); if(b){ $("p-recu").value = b.dataset.montant; majRendu(); } });
+$("b-encaisser").onclick = () => {
+  if(!panier.length) return;
+  const total = totalPanier();
+  $("p-total").textContent = fcfa(total);
+  $("p-recu").value = ""; $("p-refpaie").value = "";
+  const billets = [500, 1000, 2000, 5000, 10000];
+  const montants = [total, ...billets.map(b => Math.ceil(total / b) * b)].filter((v, i, t) => t.indexOf(v) === i).slice(0, 5);
+  $("p-rapides").innerHTML = montants.map(m => `<button type="button" class="btn petit" data-montant="${m}">${m === total ? "Compte juste" : fcfa(m)}</button>`).join("");
+  majRendu(); ouvrir("m-paiement"); choisirMode("Espèces");
+};
+$("b-valider-vente").onclick = async () => {
+  const total = totalPanier();
+  const vente = {date:new Date().toISOString(), vendeur:utilisateur.login, vendeurNom:utilisateur.nom,
+    lignes:panier.map(l => ({...l})), total, mode:modePaiement};
+  if(modePaiement === "Espèces"){
+    const recu = $("p-recu").value === "" ? total : Math.round(Number($("p-recu").value));
+    if(recu < total) return toast(`Montant insuffisant : il manque ${fcfa(total - recu)}`);
+    vente.recu = recu; vente.rendu = recu - total;
+  } else vente.refPaiement = $("p-refpaie").value.trim();
+  $("b-valider-vente").disabled = true;
+  try {
+    await DB.enregistrerVente(vente);
+  } catch(err){ $("b-valider-vente").disabled = false; return toast("Erreur : la vente n'a pas été enregistrée"); }
+  $("b-valider-vente").disabled = false;
+  panier = [];
+  fermer("m-paiement");
+  await chargerArticles();
+  afficherCaisse();
+  derniereVente = vente;
+  if(reglages.auto) setTimeout(() => imprimerTicket(vente, reglages.format), 300);
+  $("s-texte").innerHTML = `Vente n° ${vente.id} · <b>${fcfa(vente.total)}</b> en ${esc(vente.mode)}` + (vente.mode === "Espèces" ? `<br>Reçu ${fcfa(vente.recu)} · <b>À rendre ${fcfa(vente.rendu)}</b>` : "");
+  ouvrir("m-succes");
+  setTimeout(() => $("b-nouvelle-vente").focus(), 50);
+};
+$("b-nouvelle-vente").onclick = () => { fermer("m-succes"); $("c-q").focus(); };
+
+/* ===================== Réglages boutique ===================== */
+let reglages = {cle:"boutique", nom:"Ma Boutique", adresse:"", tel:"", ninea:"", message:"Merci de votre visite !", format:"80", auto:false};
+async function chargerReglages(){ const r = await DB.lire("reglages", "boutique"); if(r) reglages = {...reglages, ...r}; }
+function afficherReglages(){
+  $("r-nom").value = reglages.nom; $("r-adresse").value = reglages.adresse; $("r-tel").value = reglages.tel;
+  $("r-ninea").value = reglages.ninea; $("r-message").value = reglages.message; $("r-format").value = reglages.format; $("r-auto").checked = reglages.auto;
+}
+function lireFormReglages(){
+  return {...reglages, nom:$("r-nom").value.trim() || "Ma Boutique", adresse:$("r-adresse").value.trim(), tel:$("r-tel").value.trim(),
+    ninea:$("r-ninea").value.trim(), message:$("r-message").value.trim(), format:$("r-format").value, auto:$("r-auto").checked};
+}
+$("form-reglages").addEventListener("submit", async e => { e.preventDefault(); reglages = lireFormReglages(); await DB.mettre("reglages", reglages); toast("Réglages enregistrés"); });
+$("b-test-ticket").onclick = () => {
+  const r = reglages; reglages = lireFormReglages();
+  imprimerTicket({id:0, date:new Date().toISOString(), vendeurNom:utilisateur.nom, mode:"Espèces", total:5500, recu:10000, rendu:4500,
+    lignes:[{ref:"A001", designation:"Article d'essai", prix:2500, qte:2}, {ref:"A002", designation:"Deuxième article d'essai avec un nom long", prix:500, qte:1}]}, reglages.format);
+  reglages = r;
+};
+
+/* ===================== Impression ===================== */
+const dateFr = iso => new Date(iso).toLocaleString("fr-FR", {day:"2-digit", month:"2-digit", year:"numeric", hour:"2-digit", minute:"2-digit"});
+const dateCourte = iso => new Date(iso).toLocaleDateString("fr-FR");
+function imprimer(html, format){
+  const z = $("zone-impression");
+  z.innerHTML = html;
+  if(format === "A5") $("style-page").textContent = "@page{size:A5 portrait;margin:12mm}";
+  else {
+    // Mesure la hauteur du ticket pour que la page fasse exactement sa longueur (rouleau 80 mm)
+    z.style.cssText = "display:block;position:absolute;left:-9999px;top:0";
+    const mm = Math.ceil(z.getBoundingClientRect().height * 25.4 / 96) + 10;
+    z.style.cssText = "";
+    $("style-page").textContent = `@page{size:80mm ${Math.max(mm, 60)}mm;margin:3mm 4mm}`;
+  }
+  setTimeout(() => window.print(), 50);
+}
+function enteteBoutique(){
+  return `<div class="boutique">${esc(reglages.nom)}</div>`
+    + (reglages.adresse ? `<div>${esc(reglages.adresse)}</div>` : "")
+    + (reglages.tel ? `<div>Tél : ${esc(reglages.tel)}</div>` : "")
+    + (reglages.ninea ? `<div>${esc(reglages.ninea)}</div>` : "");
+}
+function paiementHtml(v){
+  return `<tr><td>Paiement</td><td class="d">${esc(v.mode)}</td></tr>`
+    + (v.mode === "Espèces" ? `<tr><td>Reçu</td><td class="d">${fcfa(v.recu)}</td></tr><tr><td>Rendu</td><td class="d">${fcfa(v.rendu)}</td></tr>`
+      : v.refPaiement ? `<tr><td>Réf. transaction</td><td class="d">${esc(v.refPaiement)}</td></tr>` : "");
+}
+function ticketHtml(v, format){
+  const nb = v.lignes.reduce((s, l) => s + l.qte, 0);
+  const num = v.id ? `Ticket n° ${v.id}` : "Ticket d'essai";
+  if(format === "A5") return `<div class="ticket fA5">
+    <div class="entete-a5"><div>${enteteBoutique()}</div><div style="text-align:right"><div class="gros">${num}</div><div>${dateFr(v.date)}</div><div>Vendeur : ${esc(v.vendeurNom)}</div></div></div>
+    <table><thead><tr><th>Réf.</th><th>Désignation</th><th class="d">Qté</th><th class="d">Prix unit.</th><th class="d">Montant</th></tr></thead><tbody>
+    ${v.lignes.map(l => `<tr><td>${esc(l.ref)}</td><td>${esc(l.designation)}</td><td class="d">${l.qte}</td><td class="d">${fcfa(l.prix)}</td><td class="d">${fcfa(l.prix * l.qte)}</td></tr>`).join("")}
+    </tbody></table>
+    <table style="width:55%;margin:12px 0 0 auto"><tr><td class="gros">TOTAL</td><td class="d gros">${fcfa(v.total)}</td></tr>${paiementHtml(v)}<tr><td>Articles</td><td class="d">${nb}</td></tr></table>
+    ${reglages.message ? `<div class="pied">${esc(reglages.message)}</div>` : ""}</div>`;
+  return `<div class="ticket f80">
+    <div class="centre">${enteteBoutique()}</div><hr>
+    <div>${num}</div><div>${dateFr(v.date)}</div><div>Vendeur : ${esc(v.vendeurNom)}</div><hr>
+    <table>${v.lignes.map(l => `<tr><td colspan="2">${esc(l.designation)}</td></tr><tr><td>&nbsp;${l.qte} x ${fcfa(l.prix)}</td><td class="d">${fcfa(l.prix * l.qte)}</td></tr>`).join("")}</table><hr>
+    <table><tr><td class="gros">TOTAL</td><td class="d gros">${fcfa(v.total)}</td></tr>${paiementHtml(v)}<tr><td>Articles</td><td class="d">${nb}</td></tr></table><hr>
+    ${reglages.message ? `<div class="centre">${esc(reglages.message)}</div>` : ""}</div>`;
+}
+function imprimerTicket(v, format){ imprimer(ticketHtml(v, format), format); }
+let derniereVente = null;
+document.querySelectorAll("[data-imprimer]").forEach(b => b.addEventListener("click", () => derniereVente && imprimerTicket(derniereVente, b.dataset.imprimer)));
+
+/* ===================== Ventes et rapports ===================== */
+let ventesAffichees = [];
+const jourIso = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+function periode(type){
+  const d = new Date();
+  if(type === "hier") d.setDate(d.getDate() - 1);
+  $("vt-au").value = jourIso(d);
+  if(type === "mois") d.setDate(1);
+  $("vt-du").value = jourIso(d);
+  chargerVentes();
+}
+function ouvrirVentes(){
+  const admin = utilisateur.role === "admin";
+  $("vt-champ-vendeur").classList.toggle("cache", !admin);
+  $("vt-vendeur").innerHTML = `<option value="">Tous les vendeurs</option>` + vendeurs.map(v => `<option value="${esc(v.login)}">${esc(v.nom)}</option>`).join("");
+  periode("jour");
+}
+async function chargerVentes(){
+  const du = $("vt-du").value, au = $("vt-au").value;
+  if(!du || !au) return;
+  const debut = new Date(du + "T00:00:00").toISOString(), fin = new Date(au + "T23:59:59.999").toISOString();
+  let liste = await DB.ventesEntre(debut, fin);
+  const filtreV = utilisateur.role === "admin" ? $("vt-vendeur").value : utilisateur.login;
+  if(filtreV) liste = liste.filter(v => v.vendeur === filtreV);
+  ventesAffichees = liste.sort((a, b) => b.id - a.id);
+  afficherVentes();
+}
+function syntheses(liste){
+  const ca = liste.reduce((s, v) => s + v.total, 0);
+  const art = liste.reduce((s, v) => s + v.lignes.reduce((t, l) => t + l.qte, 0), 0);
+  const parMode = {}, parVendeur = {};
+  for(const v of liste){
+    (parMode[v.mode] ??= {nb:0, total:0}); parMode[v.mode].nb++; parMode[v.mode].total += v.total;
+    (parVendeur[v.vendeurNom] ??= {nb:0, total:0}); parVendeur[v.vendeurNom].nb++; parVendeur[v.vendeurNom].total += v.total;
+  }
+  const modes = MODES.filter(m => parMode[m]).map(m => [m, parMode[m]]);
+  const vend = Object.entries(parVendeur).sort((a, b) => b[1].total - a[1].total);
+  return {ca, nb:liste.length, moy:liste.length ? ca / liste.length : 0, art, modes, vend};
+}
+function afficherVentes(){
+  const s = syntheses(ventesAffichees);
+  $("k-ca").textContent = fcfa(s.ca); $("k-nb").textContent = fmt.format(s.nb);
+  $("k-moy").textContent = fcfa(s.moy); $("k-art").textContent = fmt.format(s.art);
+  const lignes = t => t.length ? t.map(([k, x]) => `<tr><td>${esc(k)}</td><td class="num">${x.nb} vente${x.nb > 1 ? "s" : ""}</td><td class="num"><b>${fcfa(x.total)}</b></td></tr>`).join("") : `<tr><td class="vide">Aucune vente</td></tr>`;
+  $("vt-modes").innerHTML = lignes(s.modes);
+  $("vt-vendeurs").innerHTML = lignes(s.vend);
+  $("vt-liste").innerHTML = ventesAffichees.length ? ventesAffichees.slice(0, 500).map(v => `<tr>
+    <td>${v.id}</td><td>${dateFr(v.date)}</td><td class="c-masque">${esc(v.vendeurNom)}</td><td>${esc(v.mode)}</td><td class="num">${fcfa(v.total)}</td>
+    <td class="num"><button class="btn petit" data-ticket="${v.id}">Ticket</button></td></tr>`).join("")
+    + (ventesAffichees.length > 500 ? `<tr><td colspan="6" class="aide">500 ventes affichées sur ${fmt.format(ventesAffichees.length)}. L'export Excel les contient toutes.</td></tr>` : "")
+    : `<tr><td colspan="6" class="vide">Aucune vente sur cette période.</td></tr>`;
+}
+$("vt-du").addEventListener("change", chargerVentes);
+$("vt-au").addEventListener("change", chargerVentes);
+$("vt-vendeur").addEventListener("change", chargerVentes);
+document.querySelectorAll("[data-periode]").forEach(b => b.addEventListener("click", () => periode(b.dataset.periode)));
+$("vt-liste").addEventListener("click", e => {
+  const b = e.target.closest("[data-ticket]"); if(!b) return;
+  const v = ventesAffichees.find(x => x.id === +b.dataset.ticket);
+  if(v) imprimerTicket(v, reglages.format);
+});
+function libellePeriode(){
+  const du = $("vt-du").value, au = $("vt-au").value;
+  const f = d => new Date(d + "T12:00:00").toLocaleDateString("fr-FR");
+  return du === au ? `Journée du ${f(du)}` : `Du ${f(du)} au ${f(au)}`;
+}
+$("b-imprimer-recap").onclick = () => {
+  const s = syntheses(ventesAffichees), format = reglages.format;
+  const filtreV = utilisateur.role === "admin" ? $("vt-vendeur").selectedOptions[0]?.textContent : utilisateur.nom;
+  const bloc = (titre, t) => `<div style="margin-top:8px"><b>${titre}</b></div><table>${t.map(([k, x]) => `<tr><td>${esc(k)} (${x.nb})</td><td class="d">${fcfa(x.total)}</td></tr>`).join("") || `<tr><td>Aucune vente</td></tr>`}</table>`;
+  imprimer(`<div class="ticket ${format === "A5" ? "fA5" : "f80"}">
+    <div class="centre">${enteteBoutique()}</div><hr>
+    <div class="centre gros">RÉCAPITULATIF DES VENTES</div>
+    <div class="centre">${libellePeriode()}</div><div class="centre">${esc(filtreV || "")}</div>
+    <div class="centre">Imprimé le ${dateFr(new Date().toISOString())}</div><hr>
+    <table><tr><td class="gros">TOTAL</td><td class="d gros">${fcfa(s.ca)}</td></tr><tr><td>Nombre de ventes</td><td class="d">${s.nb}</td></tr>
+    <tr><td>Panier moyen</td><td class="d">${fcfa(s.moy)}</td></tr><tr><td>Articles vendus</td><td class="d">${s.art}</td></tr></table><hr>
+    ${bloc("Par mode de paiement", s.modes)}<hr>${bloc("Par vendeur", s.vend)}<hr></div>`, format);
+};
+$("b-exporter-ventes").onclick = () => {
+  if(!ventesAffichees.length) return toast("Aucune vente à exporter");
+  const asc = [...ventesAffichees].sort((a, b) => a.id - b.id);
+  const ws1 = XLSX.utils.json_to_sheet(asc.map(v => ({"N°":v.id, "Date":dateFr(v.date), "Vendeur":v.vendeurNom, "Paiement":v.mode,
+    "Réf. paiement":v.refPaiement || "", "Nb articles":v.lignes.reduce((s, l) => s + l.qte, 0), "Total":v.total, "Reçu":v.recu ?? "", "Rendu":v.rendu ?? ""})));
+  const ws2 = XLSX.utils.json_to_sheet(asc.flatMap(v => v.lignes.map(l => ({"N° vente":v.id, "Date":dateFr(v.date), "Vendeur":v.vendeurNom,
+    "Ref-Article":l.ref, "Désignation":l.designation, "Prix":l.prix, "Quantité":l.qte, "Montant":l.prix * l.qte}))));
+  ws1["!cols"] = [{wch:6},{wch:18},{wch:16},{wch:14},{wch:16},{wch:11},{wch:10},{wch:10},{wch:10}];
+  ws2["!cols"] = [{wch:9},{wch:18},{wch:16},{wch:14},{wch:36},{wch:10},{wch:9},{wch:10}];
+  const wb = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb, ws1, "Ventes"); XLSX.utils.book_append_sheet(wb, ws2, "Détail articles");
+  telecharger(`ventes-${$("vt-du").value}_${$("vt-au").value}.xlsx`, wb);
+};
+
+/* ===================== Application installable (hors ligne) ===================== */
+if(location.protocol.startsWith("http")){
+  const lien = (rel, href) => { const l = document.createElement("link"); l.rel = rel; l.href = href; document.head.appendChild(l); };
+  lien("manifest", "manifest.webmanifest"); lien("apple-touch-icon", "icone-192.png");
+  if("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
+}
+
+/* ===================== Démarrage ===================== */
+if(navigator.storage && navigator.storage.persist) navigator.storage.persist();
+(async () => {
+  await chargerReglages();
+  await chargerArticles();
+  await chargerVendeurs();
+  const enCours = vendeurs.find(v => v.login === sessionStorage.getItem("caisse-utilisateur") && v.actif);
+  if(enCours) ouvrirSession(enCours); else ecranConnexion();
+})();
+</script>
+</body>
+</html>
